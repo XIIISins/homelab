@@ -21,3 +21,9 @@ etcd_cluster_token: niflheim-etcd
 # Inventory group whose members form the cluster. Override if
 # deploying a second etcd cluster against a different group.
 etcd_inventory_group: haproxy_etcd
+
+# Without auto-compaction every Patroni leader-key refresh adds a revision
+# forever; the DB hits the 2 GiB quota, etcd raises ALARM NOSPACE and rejects
+# all writes (2026-12-20 incident). Compact hourly and keep 1 h of history.
+etcd_auto_compaction_mode: periodic
+etcd_auto_compaction_retention: 1h
