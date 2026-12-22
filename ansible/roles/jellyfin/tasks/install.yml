@@ -95,16 +95,15 @@
     append: true
   notify: Restart jellyfin
 
-- name: Own the cache volume and the transcode directory
+# Only the volume itself: Jellyfin creates <cache>/transcodes when it needs it, and its "Clean Cache Directory" task deletes
+# the folder again while it is empty, so managing it here shows up as recurring drift.
+- name: Own the cache volume
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ jellyfin_cache_dir }}"
     state: directory
     owner: "{{ jellyfin_user }}"
     group: "{{ jellyfin_user }}"
     mode: "0755"
-  loop:
-    - "{{ jellyfin_cache_dir }}"
-    - "{{ jellyfin_transcode_dir }}"
 
 - name: Re-own the cache volume at every boot
   ansible.builtin.copy:
@@ -117,4 +116,3 @@
       # The cache mount point is excluded from PBS backups, so a restored container gets an empty root-owned volume and
       # Jellyfin aborts on its first write. systemd-tmpfiles runs before jellyfin.service and fixes the owner.
       d {{ jellyfin_cache_dir }} 0755 {{ jellyfin_user }} {{ jellyfin_user }} -
-      d {{ jellyfin_transcode_dir }} 0755 {{ jellyfin_user }} {{ jellyfin_user }} -
