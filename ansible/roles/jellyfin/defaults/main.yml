@@ -63,7 +63,6 @@ jellyfin_media_mount_options: "ro,vers=4.1,hard,_netdev,noatime"
 # ---- Paths --------------------------------------------------------------------------------------------------------
 jellyfin_data_dir: /var/lib/jellyfin # config, SQLite DB, metadata: on rootfs, BACKED UP. Never NFS (SQLite locking).
 jellyfin_cache_dir: /var/cache/jellyfin # separate mount point (Terraform), backup=false: image cache + transcodes
-jellyfin_transcode_dir: /var/cache/jellyfin/transcodes
 jellyfin_ffmpeg_dir: /usr/lib/jellyfin-ffmpeg
 jellyfin_http_port: 8096
 
@@ -95,7 +94,7 @@ jellyfin_config_sections:
   # Dashboard -> Playback -> Transcoding. Codec list: tick exactly what `vainfo` reports as VLD profiles (the role prints
   # them). VP8 is not decoded by Gen12. AV1 *encode* is off (no encoder on this iGPU).
   # The transcode directory is not in the encoding API section in 10.11; its default (<cache dir>/transcodes) is already
-  # jellyfin_transcode_dir, on the cache mount, so there is nothing to set.
+  # on the cache mount, so there is nothing to set.
   encoding:
     HardwareAccelerationType: qsv
     VaapiDevice: "{{ jellyfin_render_node }}"
